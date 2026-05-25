@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Health Scanner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#fff5f8;
+  --card:#ffffff;
+  --accent:#e91e7a;
+  --accent2:#ff6fb7;
+  --accent-light:#fce4ef;
+  --accent-dark:#c2185b;
+  --text:#1a1a2e;
+  --text-dim:#9a9ab0;
+  --border:rgba(233,30,122,0.13);
+  --glow:rgba(233,30,122,0.18);
+  --green:#00c896;
+  --green-light:#e0faf4;
+  --orange:#ff7043;
+  --orange-light:#fff3ef;
+  --blue:#2979ff;
+  --blue-light:#e8f0ff;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  min-height:100dvh;
+  display:flex;
+  justify-content:center;
+  color:var(--text);
+  overflow:hidden;
+}
+
+.app{
+  width:100%;
+  max-width:430px;
+  height:100dvh;
+  position:relative;
+  overflow:hidden;
+}
+
+/* ── SCREENS ── */
+.screen{
+  display:none;
+  width:100%;
+  height:100dvh;
+  animation:fadeUp 0.4s ease both;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+.screen.active{display:flex;flex-direction:column;}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ─────────────────────────────────
+   SCREEN 1 — SYMPTOMS
+───────────────────────────────── */
+.s1{
+  padding:40px 24px 32px;
+  justify-content:flex-start;
+}
+
+.app-logo{
+  width:64px;height:64px;border-radius:20px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 18px;font-size:30px;
+  box-shadow:0 8px 28px var(--glow);
+  flex-shrink:0;
+}
+
+.s1-title{
+  font-size:24px;font-weight:900;text-align:center;margin-bottom:4px;
+  background:linear-gradient(135deg,var(--accent-dark),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  flex-shrink:0;
+}
+.s1-sub{
+  text-align:center;color:var(--text-dim);font-size:13px;
+  font-weight:500;margin-bottom:22px;line-height:1.5;
+  flex-shrink:0;
+}
+
+.name-field{margin-bottom:16px;flex-shrink:0;}
+.name-field label{
+  display:block;font-size:11px;font-weight:700;
+  color:var(--text-dim);letter-spacing:0.5px;margin-bottom:6px;
+  text-transform:uppercase;
+}
+.name-field input{
+  width:100%;padding:13px 15px;
+  border:2px solid var(--border);border-radius:14px;
+  background:var(--card);font-family:'DM Sans',sans-serif;
+  font-size:15px;font-weight:600;color:var(--text);
+  outline:none;transition:border-color 0.25s,box-shadow 0.25s;
+  -webkit-appearance:none;
+}
+.name-field input::placeholder{color:#ccc}
+.name-field input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px var(--glow);
+}
+
+.section-label{
+  font-size:11px;font-weight:700;color:var(--text-dim);
+  letter-spacing:0.8px;text-transform:uppercase;
+  margin-bottom:10px;flex-shrink:0;
+}
+
+.symptoms-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  margin-bottom:20px;flex-shrink:0;
+}
+
+.sym-chip{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:12px;padding:11px 10px;
+  display:flex;align-items:center;gap:8px;
+  cursor:pointer;transition:all 0.2s;
+  font-size:13px;font-weight:600;color:var(--text);
+  user-select:none;
+}
+.sym-chip .sym-icon{font-size:18px;flex-shrink:0;}
+.sym-chip:active{transform:scale(0.96)}
+.sym-chip.selected{
+  background:var(--accent-light);
+  border-color:var(--accent);
+  color:var(--accent-dark);
+}
+.sym-chip.selected::after{
+  content:'✓';
+  margin-left:auto;font-size:12px;color:var(--accent);font-weight:900;
+}
+
+.scan-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:14px;color:#fff;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;box-shadow:0 6px 24px var(--glow);
+  transition:transform 0.15s;letter-spacing:0.3px;
+  flex-shrink:0;
+  margin-top:auto;
+}
+.scan-btn:active{transform:scale(0.97)}
+
+/* ─────────────────────────────────
+   SCREEN 2 — SCAN  (full screen, no scroll)
+───────────────────────────────── */
+.s2{
+  padding:0 24px;
+  align-items:center;
+  justify-content:center;
+  gap:28px;
+  overflow:hidden;
+}
+
+.s2-texts{text-align:center;}
+.s2-title{font-size:22px;font-weight:900;color:var(--text);margin-bottom:5px;}
+.s2-sub{font-size:13px;color:var(--text-dim);font-weight:500;line-height:1.5;}
+
+/* emoji scan circle */
+.scan-circle-wrap{
+  position:relative;
+  width:200px;height:200px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+.ring{
+  position:absolute;border-radius:50%;
+  border:2.5px solid var(--accent-light);
+  transition:border-color 0.3s;
+}
+.ring-1{inset:0}
+.ring-2{inset:16px}
+.ring-3{inset:32px}
+
+.scan-circle-wrap.scanning .ring{border-color:var(--accent);}
+.scan-circle-wrap.scanning .ring-1{animation:ringPulse 1.8s ease-in-out infinite 0s}
+.scan-circle-wrap.scanning .ring-2{animation:ringPulse 1.8s ease-in-out infinite 0.3s}
+.scan-circle-wrap.scanning .ring-3{animation:ringPulse 1.8s ease-in-out infinite 0.6s}
+
+@keyframes ringPulse{
+  0%,100%{box-shadow:0 0 0 0 var(--glow)}
+  50%{box-shadow:0 0 0 12px rgba(233,30,122,0)}
+}
+
+.scan-emoji-center{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:64px;
+  pointer-events:none;
+}
+.scan-circle-wrap.scanning .scan-emoji-center{
+  animation:emojiPulse 1.8s ease-in-out infinite;
+}
+@keyframes emojiPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.12)}
+}
+
+/* tap hint shown before scanning */
+.tap-hint-label{
+  font-size:12px;font-weight:700;color:var(--accent);
+  letter-spacing:0.5px;text-align:center;
+  animation:tapBounce 1.4s ease-in-out infinite;
+}
+@keyframes tapBounce{
+  0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}
+}
+.scan-circle-wrap.scanning ~ .tap-hint-label{display:none}
+
+/* progress section */
+.prog-section{
+  width:100%;text-align:center;
+}
+.prog-pct{
+  font-size:40px;font-weight:900;color:var(--accent);
+  margin-bottom:10px;min-height:48px;
+}
+.prog-wrap{
+  width:100%;height:8px;
+  background:var(--accent-light);border-radius:8px;overflow:hidden;
+  margin-bottom:10px;
+}
+.prog-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:8px;transition:width 0.08s linear;
+}
+.prog-label{
+  font-size:13px;color:var(--text-dim);font-weight:600;
+  min-height:18px;
+}
+
+/* ─────────────────────────────────
+   SCREEN 3 — RESULTS
+───────────────────────────────── */
+.s3{padding:44px 24px 32px;justify-content:flex-start;}
+
+.s3-header{text-align:center;margin-bottom:22px;flex-shrink:0;}
+.s3-name{font-size:12px;font-weight:700;color:var(--text-dim);letter-spacing:0.5px;margin-bottom:3px;}
+.s3-title{font-size:21px;font-weight:900;color:var(--text);margin-bottom:6px;}
+.s3-sub{font-size:12px;color:var(--text-dim);font-weight:500;line-height:1.5;}
+
+.result-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;flex-shrink:0;}
+
+.result-card{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:16px;padding:16px 16px;
+  display:flex;align-items:flex-start;gap:12px;
+  box-shadow:0 2px 12px rgba(233,30,122,0.06);
+  animation:cardSlide 0.5s ease both;
+}
+.result-card:nth-child(2){animation-delay:0.12s}
+.result-card:nth-child(3){animation-delay:0.24s}
+@keyframes cardSlide{
+  from{opacity:0;transform:translateX(-16px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+.rc-icon{
+  width:46px;height:46px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.rc-body{flex:1}
+.rc-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:3px;}
+.rc-level{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:5px;margin-bottom:5px;letter-spacing:0.3px;
+}
+.level-low {background:var(--orange-light);color:var(--orange)}
+.level-norm{background:var(--green-light);color:var(--green)}
+.level-flag{background:var(--accent-light);color:var(--accent-dark)}
+.rc-advice{font-size:12px;color:var(--text-dim);font-weight:500;line-height:1.5;}
+
+.icon-red   {background:var(--accent-light)}
+.icon-green {background:var(--green-light)}
+.icon-blue  {background:var(--blue-light)}
+.icon-orange{background:var(--orange-light)}
+
+.action-btn{
+  width:100%;padding:15px;margin-bottom:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:14px;color:#fff;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;box-shadow:0 6px 24px var(--glow);
+  transition:transform 0.15s;flex-shrink:0;
+}
+.action-btn:active{transform:scale(0.97)}
+
+.retry-btn{
+  width:100%;padding:13px;
+  background:transparent;border:2px solid var(--border);border-radius:14px;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;
+  color:var(--text-dim);cursor:pointer;flex-shrink:0;
+}
+.retry-btn:active{border-color:var(--accent);}
+
+/* confetti */
+.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:200}
+.cp{position:absolute;top:-10px;}
+@keyframes cfall{
+  0%  {opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:0;transform:translateY(105vh) rotate(540deg)}
+}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-6px)}
+  40%,80%{transform:translateX(6px)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ SCREEN 1: SYMPTOMS ══ -->
+  <div class="screen s1 active" id="s1">
+    <div class="app-logo">🩺</div>
+    <h1 class="s1-title">What's bothering you?</h1>
+    <p class="s1-sub">Select your symptoms and we'll run<br>a quick health scan</p>
+
+    <div class="name-field">
+      <label>Your Name</label>
+      <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+    </div>
+
+    <div class="section-label">Select Symptoms</div>
+    <div class="symptoms-grid" id="sympGrid">
+      <div class="sym-chip" data-id="tired"><span class="sym-icon">😴</span>Fatigue</div>
+      <div class="sym-chip" data-id="dizzy"><span class="sym-icon">💫</span>Dizziness</div>
+      <div class="sym-chip" data-id="pale"><span class="sym-icon">😶</span>Paleness</div>
+      <div class="sym-chip" data-id="breath"><span class="sym-icon">😮‍💨</span>Shortness of breath</div>
+      <div class="sym-chip" data-id="heart"><span class="sym-icon">💓</span>Heart racing</div>
+      <div class="sym-chip" data-id="cold"><span class="sym-icon">🥶</span>Cold hands</div>
+      <div class="sym-chip" data-id="head"><span class="sym-icon">🤕</span>Headache</div>
+      <div class="sym-chip" data-id="sleep"><span class="sym-icon">🛌</span>Poor sleep</div>
+      <div class="sym-chip" data-id="appetite"><span class="sym-icon">🍽️</span>No appetite</div>
+      <div class="sym-chip" data-id="nails"><span class="sym-icon">💅</span>Brittle nails</div>
+    </div>
+
+    <button class="scan-btn" id="startBtn">Hold phone to your wrist →</button>
+  </div>
+
+  <!-- ══ SCREEN 2: SCAN ══ -->
+  <div class="screen s2" id="s2">
+
+    <div class="s2-texts">
+      <h2 class="s2-title">Scanning</h2>
+      <p class="s2-sub">Hold the back of your phone<br>against your wrist and tap</p>
+    </div>
+
+    <div class="scan-circle-wrap" id="scanWrap">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <div class="scan-emoji-center">🤚</div>
+    </div>
+
+    <div class="tap-hint-label" id="tapHint">TAP TO SCAN</div>
+
+    <div class="prog-section">
+      <div class="prog-pct" id="progPct"></div>
+      <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+      <div class="prog-label" id="progLabel">Waiting...</div>
+    </div>
+
+  </div>
+
+  <!-- ══ SCREEN 3: RESULTS ══ -->
+  <div class="screen s3" id="s3">
+    <div class="s3-header">
+      <div class="s3-name" id="s3Name"></div>
+      <h2 class="s3-title">Scan Results</h2>
+      <p class="s3-sub">Based on your symptoms and biometric scan data</p>
+    </div>
+
+    <div class="result-cards" id="resultCards"></div>
+
+    <button class="action-btn" id="actionBtn">Get Full Recommendations</button>
+    <button class="retry-btn" id="retryBtn">↩ New Scan</button>
+  </div>
+
+</div>
+
+<div class="confetti-layer" id="confetti"></div>
+
+<script>
+// chips
+const chips = document.querySelectorAll('.sym-chip');
+const selected = new Set();
+chips.forEach(chip => {
+  chip.addEventListener('click', () => {
+    const id = chip.dataset.id;
+    if (selected.has(id)) { selected.delete(id); chip.classList.remove('selected'); }
+    else { selected.add(id); chip.classList.add('selected'); }
+  });
+});
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// START
+document.getElementById('startBtn').addEventListener('click', () => {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) {
+    const btn = document.getElementById('startBtn');
+    btn.style.animation = 'shake 0.4s ease';
+    setTimeout(() => btn.style.animation = '', 400);
+    return;
+  }
+  if (selected.size === 0) {
+    const grid = document.getElementById('sympGrid');
+    grid.style.animation = 'shake 0.4s ease';
+    setTimeout(() => grid.style.animation = '', 400);
+    return;
+  }
+  // reset scan state
+  scanning = false; prog = 0;
+  document.getElementById('progBar').style.width = '0%';
+  document.getElementById('progPct').textContent = '';
+  document.getElementById('progLabel').textContent = 'Waiting...';
+  document.getElementById('scanWrap').classList.remove('scanning');
+  document.getElementById('tapHint').style.display = '';
+  showScreen('s2');
+});
+
+// SCAN
+let scanning = false;
+let prog = 0;
+const sw = document.getElementById('scanWrap');
+const progBar = document.getElementById('progBar');
+const progPct = document.getElementById('progPct');
+const progLabel = document.getElementById('progLabel');
+const tapHint = document.getElementById('tapHint');
+
+const scanLabels = [
+  'Analyzing blood flow...',
+  'Measuring hemoglobin...',
+  'Checking oxygen saturation...',
+  'Scanning vitamin levels...',
+  'Processing data...',
+  'Almost done...',
+];
+
+sw.addEventListener('click', () => {
+  if (scanning) return;
+  scanning = true;
+  sw.classList.add('scanning');
+  tapHint.style.display = 'none';
+  progPct.textContent = '0%';
+
+  let labelIdx = 0;
+  progLabel.textContent = scanLabels[0];
+
+  const labelTimer = setInterval(() => {
+    labelIdx = Math.min(labelIdx + 1, scanLabels.length - 1);
+    progLabel.textContent = scanLabels[labelIdx];
+  }, 620);
+
+  const iv = setInterval(() => {
+    prog += Math.random() * 2.5 + 0.8;
+    if (prog >= 100) {
+      prog = 100;
+      clearInterval(iv);
+      clearInterval(labelTimer);
+      progBar.style.width = '100%';
+      progPct.textContent = '100%';
+      progLabel.textContent = '✓ Scan complete';
+      setTimeout(() => showResults(), 600);
+    } else {
+      progBar.style.width = prog + '%';
+      progPct.textContent = Math.floor(prog) + '%';
+    }
+  }, 60);
+});
+
+// RESULTS
+const DIAGNOSES = {
+  tired:    { icon:'🩸', iconClass:'icon-red',    title:'Low Hemoglobin',        level:'low',  levelText:'Below Normal', advice:'Add red meat, spinach and legumes to your diet. Consider iron supplements.' },
+  dizzy:    { icon:'💊', iconClass:'icon-blue',   title:'Vitamin B12 Deficiency', level:'low', levelText:'Below Normal', advice:'Eat more eggs, dairy and fish. A B12 injection course may be needed.' },
+  pale:     { icon:'🩸', iconClass:'icon-red',    title:'Anemia',                level:'flag', levelText:'Needs Attention', advice:'See a doctor for a full blood count. Avoid intense physical activity for now.' },
+  breath:   { icon:'🫁', iconClass:'icon-blue',   title:'Low Iron Levels',       level:'low',  levelText:'Below Normal', advice:'Limit tea and coffee — they block iron absorption. Take Vitamin C with meals.' },
+  heart:    { icon:'❤️', iconClass:'icon-red',    title:'Elevated Heart Rate',   level:'flag', levelText:'Needs Attention', advice:'Reduce caffeine intake. If symptoms persist, get an ECG from a cardiologist.' },
+  cold:     { icon:'🌡️', iconClass:'icon-orange', title:'Poor Circulation',      level:'low',  levelText:'Below Normal', advice:'Do hand warm-up exercises and wear warm gloves. Check your blood pressure.' },
+  head:     { icon:'💊', iconClass:'icon-blue',   title:'Magnesium Deficiency',  level:'low',  levelText:'Below Normal', advice:'Eat nuts, avocado and dark chocolate. A magnesium B6 course can help.' },
+  sleep:    { icon:'🌙', iconClass:'icon-blue',   title:'Low Melatonin',         level:'low',  levelText:'Below Normal', advice:'Keep a consistent sleep schedule. Avoid screens at least one hour before bed.' },
+  appetite: { icon:'🫀', iconClass:'icon-orange', title:'Zinc Deficiency',       level:'low',  levelText:'Below Normal', advice:'Add pumpkin seeds, meat and seafood to your meals.' },
+  nails:    { icon:'💎', iconClass:'icon-green',  title:'Biotin Deficiency',     level:'low',  levelText:'Below Normal', advice:'Take Biotin (Vitamin B7). Eggs and nuts are naturally rich in it.' },
+};
+
+function showResults() {
+  const name = document.getElementById('nameInput').value.trim();
+  document.getElementById('s3Name').textContent = name.toUpperCase();
+
+  const container = document.getElementById('resultCards');
+  container.innerHTML = '';
+
+  const pickedIds = [...selected].slice(0, 3);
+  if (pickedIds.length < 2) {
+    const extras = Object.keys(DIAGNOSES).filter(k => !pickedIds.includes(k));
+    while (pickedIds.length < 3) pickedIds.push(extras.splice(Math.floor(Math.random() * extras.length), 1)[0]);
+  }
+
+  pickedIds.forEach(id => {
+    const d = DIAGNOSES[id] || DIAGNOSES['tired'];
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.innerHTML = `
+      <div class="rc-icon ${d.iconClass}">${d.icon}</div>
+      <div class="rc-body">
+        <div class="rc-title">${d.title}</div>
+        <span class="rc-level level-${d.level}">${d.levelText}</span>
+        <div class="rc-advice">${d.advice}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+
+  showScreen('s3');
+}
+
+// RETRY
+document.getElementById('retryBtn').addEventListener('click', () => {
+  selected.clear();
+  chips.forEach(c => c.classList.remove('selected'));
+  document.getElementById('nameInput').value = '';
+  showScreen('s1');
+});
+
+document.getElementById('actionBtn').addEventListener('click', () => {
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = '✓ Saved to your profile';
+  btn.style.background = 'linear-gradient(135deg,var(--green),#00e5aa)';
+  setTimeout(() => {
+    btn.textContent = 'Get Full Recommendations';
+    btn.style.background = '';
+  }, 2000);
+});
+
+// CONFETTI
+function launchConfetti() {
+  const layer = document.getElementById('confetti');
+  layer.innerHTML = '';
+  const colors = ['#e91e7a','#ff6fb7','#ff9ecb','#fce4ef','#c2185b','#ff4081','#f8bbd0','#fff','#ffb6d9'];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'cp';
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const sz = 5 + Math.random() * 8;
+    p.style.cssText = `width:${sz}px;height:${Math.random()>0.5?sz*1.5:sz}px;background:${c};border-radius:${Math.random()>0.5?'50%':'2px'};left:${Math.random()*100}%;animation:cfall ${2+Math.random()*3}s ${Math.random()*1.5}s ease-in forwards;`;
+    layer.appendChild(p);
+  }
+}
+</script>
+</body>
+</html>
